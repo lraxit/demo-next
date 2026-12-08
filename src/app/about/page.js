@@ -1,4 +1,5 @@
 import SimpleGallery from '../components/SimpleGallery'
+import QuickBooking from '../components/QuickBooking'
 
 const images = [
   {
@@ -22,6 +23,7 @@ const images = [
 export default function About() {
   return (
     <div className="p-12">
+      <QuickBooking/>
       <h1>About Page</h1>
       <SimpleGallery galleryID="a" images={images} />
     </div>

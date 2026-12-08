@@ -2,6 +2,7 @@ const limoimages = '/images/limos'
 export const cars = {
   'hummer-limousine': {
     model: 'Hummer Limousine',
+    inService: true,
     passengers: '5-10',
     description: 'Midnight Black & Chrome Krystal H2 Hummer Mega-Stretch Limousine',
     thumbnailImage: `${limoimages}/hummer.png`,
@@ -9,6 +10,7 @@ export const cars = {
   },
   'escalade-limousine': {
     model: 'Escalade Limousine',
+    inService: true,
     passengers: '5-10',
     description: 'Pristine White Executive Super-Stretch Escalade Limousine',
     thumbnailImage: `${limoimages}/escalade.png`,
@@ -16,6 +18,7 @@ export const cars = {
   },
   'lincoln-limousine': {
     model: 'Lincoln Limousine',
+    inService: true,
     passengers: '12-14',
     description: 'Raven Black Nova Ultra-Stretch Lincoln Limousine',
     thumbnailImage: `${limoimages}/lincoln.png`,
@@ -23,6 +26,7 @@ export const cars = {
   },
   'chrysler-limousine': {
     model: 'Chrysler Limousine',
+    inService: true,
     passengers: '6-10',
     description: 'Royale Vanilla Stretch Chrysler 300 Limousine',
     thumbnailImage: `${limoimages}/chrysler.png`,
@@ -30,6 +34,7 @@ export const cars = {
   },
   'executive-van': {
     model: 'Executive Van',
+    inService: false,
     passengers: '8-10',
     description: 'White Executive Corporate Van ',
     thumbnailImage: `${limoimages}/van.png`,
@@ -37,6 +42,7 @@ export const cars = {
   },
   'luxury-suv': {
     model: 'Luxury SUV',
+    inService: true,
     passengers: '6',
     description: 'Executive Black Escalade ESV Premium SUV',
     thumbnailImage: `${limoimages}/suv.png`,
@@ -44,6 +50,7 @@ export const cars = {
   },
   'corporate-mercedes': {
     model: 'Corporate Mercedes',
+    inService: false,
     passengers: '3',
     description: 'Corporate Black Mercedes S600 Sedan',
     thumbnailImage: `${limoimages}/mercedes.png`,
@@ -51,6 +58,7 @@ export const cars = {
   },
   'luxury-bus': {
     model: 'Luxury Limo Bus',
+    inService: false,
     passengers: '20',
     description: 'Luxury Limo Busses ',
     thumbnailImage: `${limoimages}/bus.png`,
@@ -58,6 +66,7 @@ export const cars = {
   },
   'entertainer-bus': {
     model: 'Entertainer Limo Bus',
+    inService: false,
     passengers: '40',
     description: 'Executive Entertainer Bus',
     thumbnailImage: `${limoimages}/bigbus.png`,

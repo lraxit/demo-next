@@ -1,12 +1,18 @@
 import Header from './components/Header.js'
-import Main from './components/Main.js'
+import Reviews from '@/app/components/Reviews.js'
+import Hero from './components/Hero.js'
+import QuickBooking from './components/QuickBooking.jsx'
+import FleetPreview from '@/app/components/FleetPreview.jsx'
+
 
 export default function Home() {
   return (
     <div>
       <div className="p-12">
-        <Header>My First JS Page is LIVE!</Header>
-        <Main />
+        <Hero/>
+        <QuickBooking/>
+        <FleetPreview/>
+        <Reviews autoScroll={true} autoScrollInterval={500} />
       </div>
     </div>
   )
