@@ -1,12 +1,12 @@
 import Image from 'next/image'
-
 import Divider from './Divider'
 import ArrowLink from './ArrowLink.jsx'
+import { Section, SectionText } from '@/app/components/Section'
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden rounded-2xl border-4 border-[#092477] bg-[#F8F7F4]">
-      {/* image */}
+    <div className="relative overflow-hidden rounded-2xl border-4 border-primary bg-stone-50">
+      {/* Image */}
       <Image
         src="/images/newhero.png"
         alt="Elite Limousine luxury transportation"
@@ -16,22 +16,30 @@ export default function Hero() {
         className="object-cover object-right"
       />
 
-      {/* Gradient*/}
-      <div className="absolute inset-0 bg-linear-to-r from-[#F8F7F4] via-[#F8F7F4]/60 to-transparent" />
+      {/* Gradient */}
+      <div className="absolute inset-0 bg-linear-to-r from-stone-50 via-stone-50/60 to-transparent" />
 
       {/* Text */}
-      <div className="relative flex min-h-[550px] flex-col items-start justify-center px-6 py-20 lg:min-h-[650px] lg:px-16">
-        <h1 className="font-serif text-6xl text-[#07132D] md:text-8xl lg:text-9xl">
+      <Section className="relative flex min-h-140 flex-col items-start justify-center lg:min-h-160">
+        <h1 className="font-serif text-6xl text-primary-dark md:text-8xl lg:text-9xl">
           Make an
-          <span className="block italic text-[#092477]">entrance</span>
+          <span className="block italic text-primary">
+            entrance
+          </span>
         </h1>
 
         <Divider w="15%" className="my-8" />
 
-        <p className="font-serif text-2xl italic text-[#171B24] lg:text-3xl mb-10">only Elite can make.</p>
+        <SectionText>
+          <p className="mb-10 font-serif text-2xl italic text-slate-900 lg:text-4xl">
+            with Elite's Luxury Transportation
+          </p>
+        </SectionText>
 
-        <ArrowLink href="/fleet">Browse Fleet</ArrowLink>
-      </div>
-    </section>
+        <ArrowLink href="/fleet">
+          Browse Fleet
+        </ArrowLink>
+      </Section>
+    </div>
   )
 }

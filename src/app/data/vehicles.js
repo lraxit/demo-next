@@ -6,7 +6,14 @@ export const cars = {
     passengers: '5-10',
     description: 'Midnight Black & Chrome Krystal H2 Hummer Mega-Stretch Limousine',
     thumbnailImage: `${limoimages}/hummer.png`,
-    images: [],
+images: [
+  `${limoimages}/Hummer/Hummer1.jpg`,
+  `${limoimages}/Hummer/Hummer2.png`,
+  `${limoimages}/Hummer/Hummer1.jpg`,
+  `${limoimages}/Hummer/Hummer2.png`,
+  `${limoimages}/Hummer/Hummer1.jpg`,
+  `${limoimages}/Hummer/Hummer2.png`,
+],
   },
   'escalade-limousine': {
     model: 'Escalade Limousine',

@@ -7,6 +7,9 @@ export default function useAddressSearch(query, location, enabled = true) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
+  const lat = location?.lat ?? 39.7285
+  const lon = location?.lon ?? -121.8375
+
   useEffect(() => {
     setSuggestions([])
     setError(null)
@@ -26,7 +29,7 @@ export default function useAddressSearch(query, location, enabled = true) {
       const params = new URLSearchParams({
         text,
         filter: 'countrycode:us',
-        bias: `proximity:${location.lon},${location.lat}`,
+        bias: `proximity:${lon},${lat}`,
         limit: '15',
         format: 'json',
         apiKey: process.env.NEXT_PUBLIC_GEOAPIFY_KEY
@@ -54,9 +57,9 @@ export default function useAddressSearch(query, location, enabled = true) {
 
     function distance(place) {
       return Math.hypot(
-        place.lat - location.lat,
-        (place.lon - location.lon) *
-          Math.cos(location.lat * Math.PI / 180)
+        place.lat - lat,
+        (place.lon - lon) *
+          Math.cos(lat * Math.PI / 180)
       )
     }
 
@@ -73,6 +76,8 @@ export default function useAddressSearch(query, location, enabled = true) {
         }
 
         // Prioritize nearby locations
+        const confidenceDifference = (b.rank?.confidence ?? 0) - (a.rank?.confidence ?? 0)
+        if (Math.abs(confidenceDifference) > 0.1) return confidenceDifference
         return distance(a) - distance(b)
       })
     }
@@ -127,7 +132,7 @@ export default function useAddressSearch(query, location, enabled = true) {
       controller.abort()
     }
 
-  }, [query, location, enabled])
+  }, [query, lat, lon, enabled])
 
   return { suggestions, loading, error }
 }

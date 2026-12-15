@@ -1,82 +1,54 @@
 'use client'
 
 import { useState, useId, useRef } from 'react'
-
-import {
-  MapPinIcon,
-  ArrowPathIcon,
-  XMarkIcon,
-  BuildingOffice2Icon
-} from '@heroicons/react/24/outline'
-
+import { MapPinIcon, ArrowPathIcon, XMarkIcon, BuildingOffice2Icon } from '@heroicons/react/24/outline'
 import useAddressSearch from '@/app/hooks/useAddressSearch'
-import useLocation from '@/app/hooks/useLocation'
 import useDropdownPosition from '@/app/hooks/useDropdownPosition'
 
-import LocationPermission from './LocationPermission'
-
 export default function PickupLocation({
-  name = 'pickup',
-  placeholder = 'Pickup location'
+  name = 'pickup', placeholder = 'Pickup location', required = true,
+  value: controlledValue = undefined,
+  defaultValue = '',
+  onValueChange = undefined,
+  onBlur = undefined,
+  inputRef: formRef = undefined,
+  id = undefined,
+  invalid = false,
+  describedBy = undefined,
 }) {
-  const [value, setValue] = useState('')
+  const [internalValue, setInternalValue] = useState(defaultValue)
+  const value = controlledValue ?? internalValue
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const [selected, setSelected] = useState(null)
-
   const listId = useId()
   const inputRef = useRef(null)
+  const selectedAddress = selected?.displayValue === value ? selected : null
+  const showDropdown = open && !selectedAddress && value.trim().length >= 3
+  const { suggestions, loading, error } = useAddressSearch(value, null, showDropdown)
+  const { containerRef, dropdownRef, upward, maxHeight } = useDropdownPosition(showDropdown, suggestions)
 
-  const {
-    location,
-    showPermission,
-    pending,
-    checkPermission,
-    allowLocation,
-    declineLocation
-  } = useLocation()
-
-  const showDropdown =
-    open &&
-    !showPermission &&
-    !selected &&
-    value.trim().length >= 3
-
-  const {
-    suggestions,
-    loading,
-    error
-  } = useAddressSearch(value, location, showDropdown)
-
-  const {
-    containerRef,
-    dropdownRef,
-    upward,
-    maxHeight
-  } = useDropdownPosition(showDropdown, suggestions)
+  function updateValue(text) {
+    if (controlledValue === undefined) setInternalValue(text)
+    onValueChange?.(text)
+  }
 
   function selectAddress(address) {
-    const formatted = address.formatted
-
-    const displayValue =
-      address.name &&
-      !formatted.toLowerCase().includes(address.name.toLowerCase())
-        ? `${address.name}, ${formatted}`
-        : formatted
-
-    setValue(displayValue)
-    setSelected(address)
+    const formatted = address.formatted || address.address_line1 || ''
+    const displayValue = address.name && !formatted.toLowerCase().includes(address.name.toLowerCase())
+      ? `${address.name}, ${formatted}` : formatted
+    updateValue(displayValue)
+    setSelected({ ...address, displayValue })
     setOpen(false)
     setActiveIndex(-1)
   }
 
   function clearAddress() {
-    setValue('')
+    updateValue('')
     setSelected(null)
     setActiveIndex(-1)
-    setOpen(false)
-
     inputRef.current?.focus()
+    setOpen(false)
   }
 
   function handleKeyDown(event) {
@@ -85,23 +57,15 @@ export default function PickupLocation({
       setActiveIndex(-1)
       return
     }
-
-    if (!showDropdown || !suggestions.length) return
-
-    if (event.key === 'ArrowDown') {
+    if (!showDropdown || loading || !suggestions.length) return
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
-
-      setActiveIndex(index =>
-        Math.min(index + 1, suggestions.length - 1)
-      )
+      const next = event.key === 'ArrowDown'
+        ? Math.min(activeIndex + 1, suggestions.length - 1)
+        : Math.max(activeIndex - 1, 0)
+      setActiveIndex(next)
+      document.getElementById(`${listId}-${next}`)?.scrollIntoView({ block: 'nearest' })
     }
-
-    if (event.key === 'ArrowUp') {
-      event.preventDefault()
-
-      setActiveIndex(index => Math.max(index - 1, 0))
-    }
-
     if (event.key === 'Enter' && suggestions[activeIndex]) {
       event.preventDefault()
       selectAddress(suggestions[activeIndex])
@@ -112,198 +76,106 @@ export default function PickupLocation({
     <div
       ref={containerRef}
       className="relative w-full min-w-0"
-      onBlur={(event) => {
+      onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setOpen(false)
           setActiveIndex(-1)
+          onBlur?.()
         }
       }}
     >
-      {/* Location input */}
       <div className="flex items-center gap-3">
         <input
-          ref={inputRef}
+          ref={node => {
+            inputRef.current = node
+            if (typeof formRef === 'function') formRef(node)
+            else if (formRef) formRef.current = node
+          }}
+          id={id}
           type="text"
           name={name}
           value={value}
           placeholder={placeholder}
           autoComplete="off"
-          required
+          required={required}
+          aria-required={required}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
           role="combobox"
-          aria-label={placeholder}
+          aria-label={id ? undefined : placeholder}
           aria-expanded={showDropdown}
           aria-controls={showDropdown ? listId : undefined}
           aria-autocomplete="list"
-          aria-activedescendant={
-            showDropdown && suggestions[activeIndex]
-              ? `${listId}-${activeIndex}`
-              : undefined
-          }
+          aria-activedescendant={showDropdown && !loading && suggestions[activeIndex] ? `${listId}-${activeIndex}` : undefined}
           className="w-full min-w-0 bg-transparent outline-none"
-          onFocus={() => {
-            setOpen(true)
-            checkPermission()
-          }}
-          onChange={(event) => {
-            setValue(event.target.value)
+          onFocus={() => setOpen(true)}
+          onChange={event => {
+            updateValue(event.target.value)
             setSelected(null)
             setActiveIndex(-1)
             setOpen(true)
           }}
           onKeyDown={handleKeyDown}
         />
-
-        {/* Loading indicator / clear button */}
         {loading && showDropdown ? (
-          <ArrowPathIcon
-            className="size-5 shrink-0 animate-spin text-blue-900"
-            role="status"
-            aria-label="Searching locations"
-          />
+          <ArrowPathIcon className="size-5 shrink-0 animate-spin text-blue-900" role="status" aria-label="Searching locations" />
         ) : value ? (
-          <button
-            type="button"
-            aria-label="Clear location"
-            onClick={clearAddress}
-            className="shrink-0"
-          >
+          <button type="button" aria-label="Clear location" onClick={clearAddress} className="shrink-0">
             <XMarkIcon className="size-5 text-gray-400 hover:text-black" />
           </button>
         ) : null}
       </div>
 
-      {/* Selected location information */}
-      <input
-        type="hidden"
-        name={`${name}Latitude`}
-        value={selected?.lat ?? ''}
-      />
+      <input type="hidden" name={`${name}Latitude`} value={selectedAddress?.lat ?? ''} />
+      <input type="hidden" name={`${name}Longitude`} value={selectedAddress?.lon ?? ''} />
+      <input type="hidden" name={`${name}PlaceId`} value={selectedAddress?.place_id ?? ''} />
 
-      <input
-        type="hidden"
-        name={`${name}Longitude`}
-        value={selected?.lon ?? ''}
-      />
-
-      <input
-        type="hidden"
-        name={`${name}PlaceId`}
-        value={selected?.place_id ?? ''}
-      />
-
-      {/* Location suggestions */}
       {showDropdown && (
         <div
           ref={dropdownRef}
           style={{ maxHeight }}
-          className={`absolute left-0 z-50 w-full
-                      min-w-[min(280px,75vw)]
-                      overflow-y-auto rounded-lg
-                      border border-gray-200 bg-white shadow-xl
-                      ${upward ? 'bottom-full mb-3' : 'top-full mt-3'}`}
+          className={`absolute left-0 z-50 w-full min-w-[min(280px,75vw)] overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-xl ${upward ? 'bottom-full mb-3' : 'top-full mt-3'}`}
         >
-          <div
-            id={listId}
-            role="listbox"
-            aria-label="Location suggestions"
-          >
-            {suggestions.map((address, index) => {
-              const isBusiness = address.result_type === 'amenity'
-
-              const Icon = isBusiness
-                ? BuildingOffice2Icon
-                : MapPinIcon
-
-              const title =
-                address.name ||
-                address.address_line1 ||
-                address.formatted
-
-              const subtitle =
-                address.name &&
-                address.address_line1 !== address.name
-                  ? [address.address_line1, address.address_line2]
-                      .filter(Boolean)
-                      .join(', ')
-                  : address.address_line2
-
+          <div id={listId} role="listbox" aria-label="Location suggestions" aria-busy={loading}>
+            {!loading && suggestions.map((address, index) => {
+              const Icon = address.result_type === 'amenity' ? BuildingOffice2Icon : MapPinIcon
+              const title = address.name || address.address_line1 || address.formatted
+              const subtitle = address.name && address.address_line1 !== address.name
+                ? [address.address_line1, address.address_line2].filter(Boolean).join(', ')
+                : address.address_line2
               return (
                 <div
-                  key={address.place_id || index}
+                  key={address.place_id || `${address.formatted}-${index}`}
                   id={`${listId}-${index}`}
                   role="option"
                   aria-selected={activeIndex === index}
-                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseDown={event => event.preventDefault()}
                   onClick={() => selectAddress(address)}
                   onMouseEnter={() => setActiveIndex(index)}
-                  className={`flex cursor-pointer items-center gap-3
-                              border-b border-gray-100 p-3
-                              ${activeIndex === index ? 'bg-blue-50' : ''}`}
+                  className={`flex cursor-pointer items-center gap-3 border-b border-gray-100 p-3 ${activeIndex === index ? 'bg-blue-50' : ''}`}
                 >
                   <Icon className="size-5 shrink-0 text-blue-900" />
-
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-900">
-                      {title}
-                    </p>
-
-                    <p className="text-xs text-gray-500">
-                      {subtitle}
-                    </p>
+                    <p className="text-sm font-medium text-slate-900">{title}</p>
+                    <p className="text-xs text-gray-500">{subtitle}</p>
                   </div>
                 </div>
               )
             })}
           </div>
-
-          {/* Search status */}
-          {loading && (
-            <p className="p-3 text-sm text-gray-500" role="status">
-              Searching locations...
-            </p>
-          )}
-
+          {loading && <p className="p-3 text-sm text-gray-500" role="status">Searching locations...</p>}
           {!loading && !suggestions.length && (
             <p className="p-3 text-sm text-gray-500" role="status">
-              {error
-                ? 'Search unavailable. Enter your location manually.'
-                : 'No matches. You can enter your location manually.'}
+              {error ? 'Search unavailable. Enter your location manually.' : 'No matches. You can enter your location manually.'}
             </p>
           )}
-
-          {/* Attribution */}
           <div className="p-2 text-right text-xs text-gray-500">
             Powered by{' '}
-            <a
-              href="https://www.geoapify.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:underline"
-            >
-              Geoapify
-            </a>
-
+            <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer" className="hover:underline">Geoapify</a>
             {' · '}
-
-            <a
-              href="https://www.openstreetmap.org/copyright"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:underline"
-            >
-              © OpenStreetMap
-            </a>
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="hover:underline">© OpenStreetMap</a>
           </div>
         </div>
-      )}
-
-      {/* Location permission modal */}
-      {showPermission && (
-        <LocationPermission
-          onAllow={allowLocation}
-          onDecline={declineLocation}
-          pending={pending}
-        />
       )}
     </div>
   )

@@ -1,1 +1,15 @@
 @import "tailwindcss";
+
+@theme {
+  --color-primary: #092477;
+  --color-primary-dark: #07132D;
+  --color-secondary: #122552;
+  --color-charcoal: #171B24;
+  --color-divider: #B8C2D0;
+}
+
+@layer components {
+  .test {
+    @apply h-1;
+  }
+}
