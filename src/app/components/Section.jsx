@@ -10,7 +10,7 @@ export function Section({ children, className = '', columns = false }) {
   )
 }
 
-export function SectionHeading({ title, subtitle, dark = false }) {
+export function SectionHeading({ title="unnamed", subtitle="unnamed", dark = false }) {
   return (
     <h2 className="font-serif text-5xl leading-tight">
       {title}

@@ -1,14 +1,23 @@
 import ArrowLink from '../components/ArrowLink'
-import { packages } from '@/app/data/packages.js'
+import { packages } from '@/app/data/packages'
+import { Section, SectionLabel, SectionHeading, SectionText } from '../components/Section'
+
+import {PackageCard, PackageHeader, PackageQuestion} from '../components/PackageShared.jsx'
 
 export default function Packages() {
   return (
-    <div className="flex flex-col gap-6 p-12">
-      {Object.entries(packages).map(([slug, item]) => (
-        <ArrowLink key={slug} href={`/packages/${slug}`} className="py-4">
-          {item.title}
-        </ArrowLink>
-      ))}
-    </div>
+    <main>
+      <PackageHeader />
+      <PackageQuestion />
+      <div className="border-y border-divider bg-stone-50">
+        <Section>
+          <div className="flex flex-col gap-8">
+            {Object.entries(packages).map(([slug, pkg]) => (
+              <PackageCard key={slug} slug={slug} pkg={pkg} />
+            ))}
+          </div>
+        </Section>
+      </div>
+    </main>
   )
 }

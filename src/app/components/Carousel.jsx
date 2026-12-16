@@ -355,6 +355,7 @@ export function Carousel({
                   fill
                   draggable={false}
                   sizes={sizes}
+                  loading="lazy"
                   className={imageClassName}
                 />
               </div>
