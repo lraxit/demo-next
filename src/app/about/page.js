@@ -1,6 +1,6 @@
 import ArrowLink from '../components/ArrowLink'
 
-import { Section, SectionLabel, SectionHeading, SectionText } from '@/app/components/Section'
+import { Section, SectionLabel, SectionHeading, SectionText, SectionTitle } from '@/app/components/Section'
 
 const serviceAreas = [
   'Chico',
@@ -58,28 +58,21 @@ export default function About() {
         </div>
 
         <SectionLabel>About Elite Limousine</SectionLabel>
-
-        <div className="grid grid-cols-2 items-end gap-16">
-          <h1 className="font-serif text-7xl leading-none tracking-tighter">
-            Every occasion.
-            <span className="block italic text-primary">Made exceptional.</span>
-          </h1>
-
-          <p className="text-lg leading-8 text-slate-600">
-            Professional drivers, a diverse fleet, and personal attention from pickup to arrival. We work to make your
+      <SectionTitle title={"Every occasion."} subtitle={"Made exceptional."} >
+                  Professional drivers, a diverse fleet, and personal attention from pickup to arrival. We work to make your
             next occasion your best occasion.
-          </p>
-        </div>
+      </SectionTitle>
+
       </Section>
 
       {/* Elite Experience */}
       <Section columns className="border-t border-slate-300">
-        <div>
+        <div className="text-center md:text-left">
           <SectionLabel>The Elite Experience</SectionLabel>
 
           <SectionHeading title="Service that goes" subtitle="the extra mile." />
 
-          <ArrowLink href="/fleet" className="mt-8 w-fit">
+          <ArrowLink href="/fleet" className="my-8 w-fit shrink-0 justify-center">
             Browse All Vehicles
           </ArrowLink>
         </div>
@@ -128,7 +121,7 @@ export default function About() {
 
       {/* Service Areas */}
       <Section>
-        <div className="grid grid-cols-2 items-end gap-16">
+        <div className="grid md:grid-cols-2 items-end gap-16">
           <div>
             <SectionLabel>Our Service Area</SectionLabel>
 
@@ -152,7 +145,7 @@ export default function About() {
 
       {/* Booking */}
       <section className="mx-auto max-w-7xl px-12">
-        <div className="flex items-center justify-between gap-12 border-t border-slate-300 pt-12">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-12 border-t border-slate-300 pt-12">
           <div>
             <h2 className="font-serif text-4xl">Treat your sweet with Elite.</h2>
 

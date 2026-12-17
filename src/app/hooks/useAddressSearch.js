@@ -32,7 +32,7 @@ export default function useAddressSearch(query, location, enabled = true) {
         bias: `proximity:${lon},${lat}`,
         limit: '15',
         format: 'json',
-        apiKey: process.env.NEXT_PUBLIC_GEOAPIFY_KEY
+        apiKey: process.env.GEOAPIFY_KEY
       })
 
       if (type) params.set('type', type)

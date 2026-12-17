@@ -8,12 +8,7 @@ import {
 import VehicleCard from './VehicleCard'
 import Divider from './Divider'
 import ArrowLink from './ArrowLink'
-
-const featuredVehicles = [
-  'chrysler-limousine',
-  'hummer-limousine',
-  'escalade-limousine',
-]
+import ShowMore from './ShowMore'
 
 export default function FleetPreview() {
   return (
@@ -25,23 +20,26 @@ export default function FleetPreview() {
           <SectionHeading title="Arrive in" subtitle="style." />
 
           <SectionText>
-            <p className="mt-5 max-w-xl font-serif text-lg italic">
-              Discover the perfect vehicle for your next occasion.
-            </p>
+            Discover the perfect vehicle for your next occasion.
           </SectionText>
 
           <Divider className="my-8" />
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {featuredVehicles.map((slug) => (
-            <VehicleCard key={slug} slug={slug} car={cars[slug]} />
-          ))}
+        <div className="hidden sm:block">
+          <ShowMore
+            limit={1}
+            className="flex flex-col gap-4"
+          >
+            {Object.entries(cars).map(([slug, car]) => (
+              <VehicleCard key={slug} slug={slug} car={car} />
+            ))}
+          </ShowMore>
         </div>
 
-        <ArrowLink className="mt-8" href="/fleet">
-          Browse All Vehicles
-        </ArrowLink>
+        <div className="mt-8 flex justify-center md:justify-start">
+          <ArrowLink href="/fleet">Browse All Vehicles</ArrowLink>
+        </div>
       </Section>
     </div>
   )

@@ -1,5 +1,4 @@
 'use client'
-
 import { Suspense, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
@@ -20,18 +19,7 @@ import { Section } from '@/app/components/Section'
 import { cars } from '@/app/data/vehicles'
 import { packages } from '@/app/data/packages'
 
-/**
- * Booking Form
- * Next.js · Tailwind CSS 4 · Stepperize 9 · React Hook Form 7 · Zod 4
- *
- * Render <BookingForm /> to send quote requests, or pass an async onSubmit
- * from a client component. Throw on failure so the customer can retry.
- * QuickBooking sends pickup, date and passengers to /book with method="GET".
- * Link directly with /book?vehicle=hummer-limousine&package=christmas-lights-tour.
- */
-
 // ── SETTINGS ────────────────────────────────────────────────────────────────
-
 const settings = {
   colors: {
     primary: '#092477',
@@ -44,14 +32,12 @@ const settings = {
     border: '#CBD5E1',
     error: '#B91C1C',
   },
-
   steps: {
     vehicle: 'Vehicle & Package',
     details: 'Trip Details',
     contact: 'Contact',
     review: 'Review',
   },
-
   buttons: {
     back: 'Back',
     next: 'Continue',
@@ -61,7 +47,6 @@ const settings = {
     sending: 'Sending…',
     preview: 'Preview Booking',
   },
-
   trip: {
     timeZone: 'America/Los_Angeles',
     timeZoneLabel: 'PT',
@@ -70,7 +55,6 @@ const settings = {
     showVehicleImages: true,
     showPackages: true,
   },
-
   messages: {
     review: 'Reservations are subject to confirmation of availability and pricing.',
     successTitle: 'Quote request received',
@@ -80,46 +64,12 @@ const settings = {
   },
 }
 
-// ── PACKAGE QUESTIONS ───────────────────────────────────────────────────────
-// Match each group to its slug in data/packages.js. Copy a row to add a field.
-// Each id becomes a key in booking.answers. Use a unique, simple name per group.
-// Optional settings include required: true, placeholder: '...', type: 'time'.
-// An empty array hides questions for that package. Unknown slugs use "default".
-
-/** @typedef {{ id: string, label: string, type?: 'text' | 'time' | 'date' | 'textarea', placeholder?: string, required?: boolean }} Question */
-/** @type {Record<string, Question[]>} */
-const questions = {
-  airport: [
-    { id: 'airline', label: 'Airline', placeholder: 'United Airlines' },
-    { id: 'flightNumber', label: 'Flight number', placeholder: 'UA 1234' },
-    { id: 'flightTime', label: 'Scheduled arrival or departure', type: 'time' },
-  ],
-  wedding: [
-    { id: 'ceremony', label: 'Ceremony location' },
-    { id: 'reception', label: 'Reception location' },
-  ],
-  prom: [
-    { id: 'school', label: 'School' },
-    { id: 'venue', label: 'Event venue' },
-  ],
-  corporate: [{ id: 'company', label: 'Company name' }],
-  'wine-tours': [{ id: 'wineries', label: 'Wineries you plan to visit', type: 'textarea' }],
-  birthday: [{ id: 'plans', label: 'Birthday plans', type: 'textarea' }],
-  'christmas-lights-tour': [
-    { id: 'areas', label: 'Preferred neighborhoods' },
-    { id: 'duration', label: 'Requested tour length', placeholder: 'e.g. 2 hours' },
-  ],
-  default: [{ id: 'details', label: 'Package details', type: 'textarea' }],
-}
-
 // ── FORM SETUP ──────────────────────────────────────────────────────────────
-
 const { colors, steps: titles, buttons, trip, messages } = settings
 const theme = {
   color: colors.text,
   ...Object.fromEntries(Object.entries(colors).map(([key, color]) => [`--booking-${key}`, color])),
 }
-
 const { useStepper, steps } = defineStepper([
   { id: 'vehicle', title: titles.vehicle, Component: Vehicle, fields: ['vehicle', 'package'] },
   {
@@ -136,23 +86,16 @@ const { useStepper, steps } = defineStepper([
   },
   { id: 'review', title: titles.review, Component: Review, fields: [] },
 ])
-
-/** @type {Record<string, { model: string, inService?: boolean, passengers?: string | number, thumbnailImage?: import('next/image').ImageProps['src'] }>} */
 const fleet = cars
-/** @type {Record<string, { title: string }>} */
 const packageList = packages
 const vehicles = Object.entries(fleet).filter(([, car]) => car.inService !== false)
 
-/** @param {string} slug */
 function packageQuestions(slug) {
   if (!trip.showPackages || !slug) return []
-  return questions[slug] ?? questions.default
+  return packageList[slug]?.questions ?? [
+    { id: 'details', label: 'Package details', type: 'textarea' },
+  ]
 }
-
-/** @typedef {z.infer<typeof bookingSchema>} Values */
-/** @typedef {import('react-hook-form').FieldPath<Values>} FieldName */
-/** @typedef {ReturnType<typeof useStepper>} Stepper */
-/** @type {Values} */
 const defaultValues = {
   vehicle: '',
   package: '',
@@ -169,14 +112,12 @@ const defaultValues = {
   notes: '',
   answers: {},
 }
-
 const grid = 'grid gap-5 sm:grid-cols-2'
 const button =
   'cursor-pointer rounded-sm px-6 py-3 font-medium transition-colors disabled:cursor-default disabled:opacity-50'
 const input =
   'mt-2 w-full min-w-0 rounded-sm border border-(--booking-border) bg-(--booking-background) px-3 py-3 text-base text-(--booking-text) outline-offset-2 focus:outline-(--booking-primary) aria-invalid:border-(--booking-error)'
 
-/** @param {string} slug */
 function capacity(slug) {
   const range = String(fleet[slug]?.passengers ?? '')
   return Number(range.match(/\d+/g)?.at(-1)) || undefined
@@ -197,7 +138,6 @@ function localNow() {
 }
 
 // ── VALIDATION ──────────────────────────────────────────────────────────────
-
 const address = z.string().trim().min(1, 'Enter an address or airport.').max(250)
 const place = z.object({ latitude: z.string(), longitude: z.string(), placeId: z.string() }).optional()
 const bookingSchema = z
@@ -236,20 +176,16 @@ const bookingSchema = z
     notes: z.string().trim().max(trip.maxNotes),
   })
   .superRefine((data, ctx) => {
-    /** @param {keyof Values} name @param {string} message */
     function error(name, message) {
       ctx.addIssue({ code: 'custom', path: [name], message })
     }
-
     const max = capacity(data.vehicle)
     const pickup = `${data.date}T${data.time}`
     const now = localNow()
-
     if (max && Number(data.passengers) > max)
       error('passengers', `This vehicle seats up to ${max} people.`)
     if (data.date && data.date < now.slice(0, 10)) error('date', 'Choose today or a later date.')
     else if (data.date && data.time && pickup <= now) error('time', 'Choose a future pickup time.')
-
     for (const question of packageQuestions(data.package)) {
       const value = data.answers[question.id]
       if (question.required && !value) {
@@ -261,18 +197,15 @@ const bookingSchema = z
       }
     }
   })
-
 // Keep input values as strings until the customer reviews or submits the trip.
-/** @param {Values} data */
+
 function buildBooking(data) {
   const { pickupPlace, dropoffPlace, ...booking } = data
-  /** @type {Record<string, string>} */
   const answers = {}
   for (const { id } of packageQuestions(data.package)) {
     const answer = data.answers[id]?.trim()
     if (answer) answers[id] = answer
   }
-
   return {
     ...booking,
     passengers: Number(data.passengers),
@@ -292,13 +225,8 @@ function buildBooking(data) {
 }
 
 // ── BOOKING FORM ────────────────────────────────────────────────────────────
-
-/** @typedef {ReturnType<typeof buildBooking>} Booking */
-/** @typedef {{ onSubmit?: (booking: Booking) => unknown }} BookingProps */
-/** @typedef {Pick<URLSearchParams, 'get'>} Query */
-
 // PickupLocation already writes these values as hidden inputs for GET forms.
-/** @param {Query | FormData} source @param {string} name */
+
 function readPlace(source, name) {
   const latitude = String(source.get(`${name}Latitude`) ?? '').trim()
   const longitude = String(source.get(`${name}Longitude`) ?? '').trim()
@@ -312,14 +240,12 @@ function readPlace(source, name) {
   return { latitude, longitude, placeId }
 }
 
-/** @param {Query} query */
 function initialBooking(query) {
   const vehicle = query.get('vehicle') || query.get('vehicleSlug') || ''
   const pkg = query.get('package') || query.get('packageSlug') || ''
   const pickup = query.get('pickup')?.trim() || ''
   const date = query.get('date') || ''
   const passengers = query.get('passengers') || ''
-
   return {
     ...defaultValues,
     vehicle: vehicles.some(([slug]) => slug === vehicle) ? vehicle : '',
@@ -331,7 +257,6 @@ function initialBooking(query) {
   }
 }
 
-/** @param {ReturnType<typeof buildBooking>} booking */
 async function sendQuote(booking) {
   const response = await fetch('/api/email', {
     method: 'POST',
@@ -342,7 +267,6 @@ async function sendQuote(booking) {
   return response.json()
 }
 
-/** @param {BookingProps} props */
 export default function BookingForm(props = {}) {
   return (
     <Suspense
@@ -357,14 +281,12 @@ export default function BookingForm(props = {}) {
   )
 }
 
-/** @param {BookingProps} props */
 function BookingFromUrl(props) {
   const query = useSearchParams()
   const params = query ?? new URLSearchParams()
   return <BookingSteps key={params.toString()} query={params} {...props} />
 }
 
-/** @param {BookingProps & { query: Query }} props */
 function BookingSteps({ onSubmit, query }) {
   const stepper = useStepper()
   const { Component, title, fields } = stepper.current
@@ -374,20 +296,17 @@ function BookingSteps({ onSubmit, query }) {
     resolver: zodResolver(bookingSchema),
     mode: 'onTouched',
   })
-  const heading = useRef(/** @type {HTMLHeadingElement | null} */ (null))
+  const heading = useRef( (null))
   const previousStep = useRef(stepper.index)
   const busy = useRef(false)
   const [pending, setPending] = useState(false)
   const [sent, setSent] = useState(false)
   const [previewed, setPreviewed] = useState(false)
-
   useEffect(() => {
     if (previousStep.current !== stepper.index || sent) heading.current?.focus()
     previousStep.current = stepper.index
   }, [stepper.index, sent])
-
   // Save selected places before the controls unmount, in either direction.
-  /** @param {HTMLFormElement | null} element */
   function savePlaces(element) {
     if (!element || stepper.current.id !== 'details') return
     const values = new FormData(element)
@@ -400,8 +319,6 @@ function BookingSteps({ onSubmit, query }) {
       if (selected) form.setValue(`stops.${index}.place`, selected)
     })
   }
-
-  /** @param {Values} data */
   async function submit(data) {
     const booking = buildBooking(data)
     if (!onSubmit) {
@@ -421,21 +338,16 @@ function BookingSteps({ onSubmit, query }) {
     }
     setSent(true)
   }
-
-  /** @param {import('react-hook-form').FieldErrors<Values>} errors */
   async function showErrors(errors) {
     const step = steps.find(step => step.fields.some(name => errors[name]))
     if (step) await stepper.goTo(step.id)
   }
-
-  /** @param {import('react').FormEvent<HTMLFormElement>} event */
   async function handleContinue(event) {
     event.preventDefault()
     if (busy.current || sent) return
     busy.current = true
     setPending(true)
     form.clearErrors('root')
-
     try {
       savePlaces(event.currentTarget)
       if (stepper.isLast) await form.handleSubmit(submit, showErrors)()
@@ -447,7 +359,6 @@ function BookingSteps({ onSubmit, query }) {
       setPending(false)
     }
   }
-
   return (
     <Section>
       <FormProvider {...form}>
@@ -459,7 +370,6 @@ function BookingSteps({ onSubmit, query }) {
           className="mx-auto w-full max-w-5xl"
         >
           {!sent && <BookingProgress currentIndex={stepper.index} />}
-
           <div className="rounded-lg border border-(--booking-border) bg-(--booking-background) p-5 sm:p-8">
             <h2
               ref={heading}
@@ -468,7 +378,6 @@ function BookingSteps({ onSubmit, query }) {
             >
               {sent ? messages.successTitle : title}
             </h2>
-
             {sent ? <p>{messages.success}</p> : <Component stepper={stepper} pending={pending} />}
             {stepper.isLast && previewed && (
               <p role="status" className="mt-4 text-sm text-(--booking-muted)">
@@ -477,7 +386,6 @@ function BookingSteps({ onSubmit, query }) {
             )}
             <ErrorMessage name="root" />
           </div>
-
           {!sent && (
             <BookingNavigation
               savePlaces={savePlaces}
@@ -492,7 +400,6 @@ function BookingSteps({ onSubmit, query }) {
   )
 }
 
-/** @param {{ currentIndex: number }} props */
 function BookingProgress({ currentIndex }) {
   return (
     <ol aria-label="Booking progress" className="mb-8 flex">
@@ -500,7 +407,6 @@ function BookingProgress({ currentIndex }) {
         const completed = index < currentIndex
         const active = index === currentIndex
         const reached = completed || active
-
         return (
           <li
             key={step.id}
@@ -540,12 +446,10 @@ function BookingProgress({ currentIndex }) {
   )
 }
 
-/** @param {{ stepper: Stepper, pending: boolean, canSend: boolean, savePlaces: (form: HTMLFormElement | null) => void }} props */
 function BookingNavigation({ stepper, pending, canSend, savePlaces }) {
   const { clearErrors } = useFormContext()
   const preview = !canSend && stepper.isLast
   const label = preview ? buttons.preview : buttons.submit
-
   return (
     <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
       <button
@@ -560,7 +464,6 @@ function BookingNavigation({ stepper, pending, canSend, savePlaces }) {
       >
         {buttons.back}
       </button>
-
       {preview && process.env.NODE_ENV !== 'development' ? (
         <p role="status" className="text-sm text-(--booking-muted)">
           Preview only. No request has been sent.
@@ -580,13 +483,11 @@ function BookingNavigation({ stepper, pending, canSend, savePlaces }) {
 
 // ── SHARED FIELDS ───────────────────────────────────────────────────────────
 
-/** @param {{ name: string }} props */
 function ErrorMessage({ name }) {
   const { getFieldState, formState } = useFormContext()
   const { error } = getFieldState(name, formState)
   const message = error?.message || (error && 'root' in error && error.root?.message)
   if (!message) return null
-
   return (
     <p id={`${name}-error`} role="alert" className="mt-1 text-sm text-(--booking-error)">
       {message}
@@ -594,7 +495,6 @@ function ErrorMessage({ name }) {
   )
 }
 
-/** @param {{ name: FieldName, label: string, type?: string, placeholder?: string, rows?: number, min?: string | number, max?: string | number, step?: string | number, maxLength?: number, autoComplete?: string, required?: boolean }} props */
 function Field({ name, label, type = 'text', rows, ...props }) {
   const { register, getFieldState, formState } = useFormContext()
   const { invalid } = getFieldState(name, formState)
@@ -606,7 +506,6 @@ function Field({ name, label, type = 'text', rows, ...props }) {
     'aria-invalid': invalid,
     'aria-describedby': invalid ? `${name}-error` : undefined,
   }
-
   return (
     <div className="min-w-0">
       <label htmlFor={name} className="block text-sm font-medium">
@@ -622,10 +521,8 @@ function Field({ name, label, type = 'text', rows, ...props }) {
   )
 }
 
-/** @param {{ name: 'vehicle', value: string, children: import('react').ReactNode }} props */
 function Choice({ name, value, children }) {
   const { register } = useFormContext()
-
   return (
     <label className="relative flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-(--booking-border) p-5 text-center transition-colors hover:border-(--booking-primary) has-checked:border-(--booking-primary) has-checked:bg-(--booking-selected) has-checked:ring-1 has-checked:ring-(--booking-primary) focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-(--booking-primary)">
       <input
@@ -644,7 +541,6 @@ function Choice({ name, value, children }) {
 function Vehicle() {
   const { setValue, register, clearErrors } = useBookingForm()
   if (!vehicles.length) return <p>{messages.noVehicles}</p>
-
   return (
     <div className="space-y-6">
       <fieldset>
@@ -672,7 +568,6 @@ function Vehicle() {
         </div>
         <ErrorMessage name="vehicle" />
       </fieldset>
-
       {trip.showPackages && (
         <div>
           <label htmlFor="package" className="text-sm font-medium">
@@ -702,35 +597,16 @@ function Vehicle() {
   )
 }
 
-/** @returns {import('react-hook-form').UseFormReturn<Values>} */
 function useBookingForm() {
   return useFormContext()
 }
-
 // The optional props in PickupLocation.jsx default to undefined. Describe
 // its controlled interface here so editors can check the bindings below.
-/**
- * @typedef {object} LocationProps
- * @property {string} [name]
- * @property {string} [id]
- * @property {string} [value]
- * @property {string} [placeholder]
- * @property {boolean} [invalid]
- * @property {string} [describedBy]
- * @property {(text: string) => void} [onValueChange]
- * @property {() => void} [onBlur]
- * @property {(node: HTMLInputElement | null) => void} [inputRef]
- */
-const PickupLocation = /** @type {import('react').ComponentType<LocationProps>} */ (PickupLocationInput)
+const PickupLocation =  (PickupLocationInput)
 
-/**
- * One controlled autocomplete for pickup, drop-off and all intermediate stops.
- * @param {{name: 'pickup' | 'dropoff' | `stops.${number}.address`, label: string, placeName: 'pickupPlace' | 'dropoffPlace' | `stops.${number}.place`}} props
- */
 function LocationField({ name, label, placeName }) {
   const { control, setValue } = useBookingForm()
   const { field, fieldState } = useController({ control, name })
-
   return (
     <div className="min-w-0">
       <label htmlFor={name} className="block text-sm font-medium">
@@ -764,7 +640,6 @@ function TripDetails() {
   const { control } = useBookingForm()
   const [vehicle, pkg] = useWatch({ control, name: ['vehicle', 'package'] })
   const max = capacity(vehicle)
-
   return (
     <div className="space-y-5">
       <div className={grid}>
@@ -779,11 +654,9 @@ function TripDetails() {
           step="1"
         />
       </div>
-
       <LocationField name="pickup" placeName="pickupPlace" label="Pickup location" />
       <Stops />
       <LocationField name="dropoff" placeName="dropoffPlace" label="Drop-off location" />
-
       {packageQuestions(pkg).map(question => (
         <Field
           key={question.id}
@@ -808,8 +681,7 @@ function TripDetails() {
 function Stops() {
   const { control } = useBookingForm()
   const { fields, append, move, remove } = useFieldArray({ control, name: 'stops' })
-  const dragged = useRef(/** @type {number | null} */ (null))
-
+  const dragged = useRef( (null))
   return (
     <div className="space-y-3">
       {fields.map((stop, index) => (
@@ -830,7 +702,6 @@ function Stops() {
               label={`Stop ${index + 1}`}
             />
           </div>
-
           <div className="flex items-center gap-1 pb-1 text-(--booking-primary)">
             <span
               draggable
@@ -899,12 +770,9 @@ function Contact() {
   )
 }
 
-/** @param {{ stepper: Stepper, pending: boolean }} props */
 function Review({ stepper, pending }) {
   const { getValues, clearErrors } = useBookingForm()
   const data = buildBooking(getValues())
-
-  /** @type {Record<string, (string | number | undefined)[][]>} */
   const rows = {
     vehicle: [
       ['Vehicle', fleet[data.vehicle]?.model],
@@ -925,7 +793,6 @@ function Review({ stepper, pending }) {
       ['Phone', data.phone],
     ],
   }
-
   return (
     <div className="divide-y divide-(--booking-border)">
       {steps.slice(0, -1).map(({ id, title }) => (
@@ -961,3 +828,4 @@ function Review({ stepper, pending }) {
     </div>
   )
 }
+
