@@ -2,9 +2,9 @@ const images = '/images/packages'
 
 export const packages = {
   'christmas-lights-tour': {
-    title: 'Christmas Lights Tour',
+    title: 'Holiday Lights Tour',
     description:
-      'Celebrate the season with a Christmas lights tour alongside family and friends. Enjoy the holiday displays from the comfort of a limousine while our professional driver handles the driving.',
+      'Celebrate the season with a Holiday lights tour alongside family and friends. Enjoy the holiday displays from the comfort of a limousine while our professional driver handles the driving.',
     thumbnailImage: `${images}/christmas-lights-tour/thumbnail.png`,
     images: [`${images}/christmas-lights-tour/thumbnail.png`],
     questions: [
