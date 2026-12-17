@@ -28,27 +28,24 @@ export default function useAddressSearch(query, location, enabled = true) {
     async function search(type) {
       const params = new URLSearchParams({
         text,
-        filter: 'countrycode:us',
-        bias: `proximity:${lon},${lat}`,
-        limit: '15',
-        format: 'json',
-        apiKey: process.env.GEOAPIFY_KEY
+        lat: String(lat),
+        lon: String(lon),
       })
 
       if (type) params.set('type', type)
 
       const response = await fetch(
-        `https://api.geoapify.com/v1/geocode/autocomplete?${params}`,
+        `/api/geoapify?${params}`,
         { signal: controller.signal }
       )
 
-      if (!response.ok) {
-        throw new Error('Location search failed')
-      }
-
       const data = await response.json()
 
-      return data.results || []
+      if (!response.ok) {
+        throw new Error(data.error || 'Location search failed')
+      }
+
+      return data.results || data.features?.map(feature => feature.properties) || []
     }
 
     function normalize(value) {
@@ -76,8 +73,13 @@ export default function useAddressSearch(query, location, enabled = true) {
         }
 
         // Prioritize nearby locations
-        const confidenceDifference = (b.rank?.confidence ?? 0) - (a.rank?.confidence ?? 0)
-        if (Math.abs(confidenceDifference) > 0.1) return confidenceDifference
+        const confidenceDifference =
+          (b.rank?.confidence ?? 0) - (a.rank?.confidence ?? 0)
+
+        if (Math.abs(confidenceDifference) > 0.1) {
+          return confidenceDifference
+        }
+
         return distance(a) - distance(b)
       })
     }
@@ -94,7 +96,7 @@ export default function useAddressSearch(query, location, enabled = true) {
           try {
             const places = await search('amenity')
             results = [...places, ...results]
-          } catch (error) {
+          } catch {
             if (controller.signal.aborted) return
           }
         }
@@ -118,6 +120,7 @@ export default function useAddressSearch(query, location, enabled = true) {
 
       } catch (error) {
         if (!controller.signal.aborted) {
+          console.error('Address search:', error.message)
           setError(error.message)
         }
       } finally {
